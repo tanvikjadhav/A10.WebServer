@@ -15,33 +15,39 @@ public class HelloWebServer {
         context.setHandler(exchange -> {
             System.out.println("Server Received HTTP Request");
 
-            // Read query parameters
+            // Get query string
             String query = exchange.getRequestURI().getQuery();
 
             String course_value = "";
             String instructor_value = "";
 
-            String[] params = query.split("&");
+            // Split parameters
+            if (query != null) {
+                String[] params = query.split("&");
 
-            for (String p : params) {
-                String[] pair = p.split("=");
+                for (String p : params) {
+                    String[] pair = p.split("=");
 
-                if (pair[0].equals("course")) {
-                    course_value = pair[1];
-                }
+                    if (pair.length == 2) {
 
-                if (pair[0].equals("instructor")) {
-                    instructor_value = pair[1].replace("%20"," ");
+                        if (pair[0].equals("course")) {
+                            course_value = pair[1];
+                        }
+
+                        if (pair[0].equals("instructor")) {
+                            instructor_value = pair[1].replace("%20", " ");
+                        }
+                    }
                 }
             }
 
-            // Prepare response
+            // Build response
             String response = "Hello " + instructor_value +
                     "! <br/> I hope you are having a great " +
                     LocalDate.now();
 
-            // Send response
-            exchange.getResponseHeaders().add("Content-type","text/html");
+            // Send HTML response
+            exchange.getResponseHeaders().add("Content-type", "text/html");
             exchange.sendResponseHeaders(200, response.length());
 
             OutputStream os = exchange.getResponseBody();
